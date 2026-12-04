@@ -31,7 +31,7 @@ let browser;
     await page.locator('[data-filter="nlp"]').click();
     assert.equal(await page.locator(".project-card:visible").count(), 3);
     await page.emulateMedia({ media: "print" });
-    assert.equal(await page.locator(".project-card:visible").count(), 11, "print must include filtered-out projects");
+    assert.equal(await page.locator(".project-card:visible").count(), 10, "print must include filtered-out projects");
     assert.equal(await page.locator(".site-header").evaluate(node => getComputedStyle(node).display), "none");
     assert.equal(await page.locator(".project-art").first().evaluate(node => getComputedStyle(node).display), "none");
     assert.equal(await page.locator("body").evaluate(node => getComputedStyle(node).backgroundColor), "rgb(255, 255, 255)");
@@ -39,7 +39,7 @@ let browser;
     await page.emulateMedia({ media: "screen" });
     assert.equal(await page.locator(".project-card:visible").count(), 3, "screen filter must remain unchanged");
     assert.deepEqual(errors, []);
-    console.log("PASS printable overview: 11 cards, readable print style, original screen filter retained");
+    console.log("PASS printable overview: 10 cards, readable print style, original screen filter retained");
     await page.close();
   } finally {
     if (browser) await browser.close();

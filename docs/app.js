@@ -149,43 +149,6 @@
     "titleEn": "LLM experiments"
   },
   {
-    "accent": "gold",
-    "approach": [
-      "WhatsApp ve mobil uygulama üzerinden ilan; hal fiyatı tahmini, görünür kalite sınıflandırması ve çok dilli ilan çıkarımı. Fiyat modelleri ileri kayan pencereli testlerle (MAE, WAPE, %80 aralık kapsaması) basit yöntemlerle karşılaştırılıyor. Ücretli LLM çağrıları bütçeyle sınırlı.",
-      "Listings over WhatsApp and a mobile app; wholesale price forecasting, visible-quality grading and multilingual listing extraction. Price models are compared with simple baselines using rolling-origin backtests (MAE, WAPE, 80% interval coverage). Paid LLM calls are capped by a budget."
-    ],
-    "cats": [
-      "ai",
-      "apps"
-    ],
-    "description": [
-      "Üretici ile alıcıyı fiyat tahmini ve ürün kalitesi sınıflandırmasıyla buluşturan tarım platformu. TÜBİTAK BiGG başvurusu.",
-      "An agriculture platform matching farmers and buyers with price forecasts and quality grading. Applied to TÜBİTAK BiGG."
-    ],
-    "evidence": [
-      "Gerçek İzmir hal verisinde (2016–2025) aday fiyat modeli en basit 'son değer' yönteminin gerisinde kaldı; bu sonuç raporlandı ve özellik varsayılan olarak kapalı tutuldu. TÜBİTAK 1812 BiGG ön jürisine Kasım 2026'da sunuldu. Kaynak kodu gizli.",
-      "On real İzmir wholesale market data (2016–2025) the candidate price model did worse than the simple last-value baseline; this was reported and the feature is off by default. Presented to the TÜBİTAK 1812 BiGG pre-jury in November 2026. The source code is private."
-    ],
-    "id": "hasatyol",
-    "label": [
-      "TARIMDA YAPAY ZEKÂ",
-      "AI FOR AGRICULTURE"
-    ],
-    "number": "05",
-    "private": true,
-    "problem": [
-      "Üreticinin ürününü doğru fiyattan ve doğru alıcıya satmasını kolaylaştırmak.",
-      "Helping farmers sell their produce to the right buyer at the right price."
-    ],
-    "repo": "hasatyol",
-    "tags": [
-      "FastAPI",
-      "Forecasting",
-      "Expo"
-    ],
-    "title": "HASATYOL"
-  },
-  {
     "accent": "coral",
     "approach": [
       "Netsis'ten yalnızca okuma sorgularıyla satış hareketleri çekiliyor. Her ürün için ETS, Croston ve hareketli ortalama yöntemleri geriye dönük sınanıp en düşük hatalı olan seçiliyor; mevsimsellik ürün grubu düzeyinde hesaplanıyor. Stok, yoldaki mal ve temin süresine göre koli bazlı sipariş önerisi çıkıyor.",
@@ -208,7 +171,7 @@
       "İŞ VERİSİNDE TAHMİN",
       "FORECASTING ON BUSINESS DATA"
     ],
-    "number": "06",
+    "number": "05",
     "private": true,
     "problem": [
       "Satınalma ekibinin hangi üründen ne zaman, ne kadar sipariş vereceğine veriyle karar vermesi.",
@@ -245,7 +208,7 @@
       "VERİ & UYGULAMA",
       "DATA & APPLICATIONS"
     ],
-    "number": "07",
+    "number": "06",
     "problem": [
       "Farklı finansal veri kaynaklarını birlikte incelemek.",
       "Exploring different financial data sources together."
@@ -281,7 +244,7 @@
       "UYGULAMALI MAKİNE ÖĞRENMESİ",
       "APPLIED MACHINE LEARNING"
     ],
-    "number": "08",
+    "number": "07",
     "problem": [
       "Bir sınıflandırma probleminde farklı modellerin sonuçlarını karşılaştırmak.",
       "Comparing different models on a classification problem."
@@ -316,7 +279,7 @@
       "TARAYICIDA 3D",
       "BROWSER-BASED 3D"
     ],
-    "number": "09",
+    "number": "08",
     "problem": [
       "Var olan bir uçuş deneyimini coğrafi veri ve oynanış iyileştirmeleriyle geliştirmek.",
       "Extending an existing flight experience with geospatial and gameplay improvements."
@@ -351,7 +314,7 @@
       "MEDYA İŞLEME",
       "MEDIA PROCESSING"
     ],
-    "number": "10",
+    "number": "09",
     "problem": [
       "Video ve fotoğraflar üzerinde yerel medya işleme akışları oluşturmak.",
       "Creating local media-processing workflows for video and photos."
@@ -386,7 +349,7 @@
       "YEREL MODEL DENEYLERİ",
       "LOCAL MODEL EXPERIMENTS"
     ],
-    "number": "11",
+    "number": "10",
     "problem": [
       "Yerel model eğitimini Windows ve CPU ortamında incelemek.",
       "Exploring local model training in a Windows CPU environment."

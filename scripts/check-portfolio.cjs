@@ -38,11 +38,11 @@ let browser;
     });
     assert.equal((await page.goto(url)).status(), 200);
     assert.equal(await page.locator("html").getAttribute("lang"), "tr");
-    assert.equal(await page.locator(".project-card:visible").count(), 11);
+    assert.equal(await page.locator(".project-card:visible").count(), 10);
     assert.equal(await page.locator("h1").count(), 1);
-    record("Turkish first render, eleven real project cards, one page heading");
+    record("Turkish first render, ten real project cards, one page heading");
 
-    for (const [category, count] of [["ai", 7], ["nlp", 3], ["apps", 6], ["all", 11]]) {
+    for (const [category, count] of [["ai", 6], ["nlp", 3], ["apps", 5], ["all", 10]]) {
       await page.locator('[data-filter="' + category + '"]').click();
       assert.equal(await page.locator(".project-card:visible").count(), count);
       assert.equal(await page.locator('[data-filter="' + category + '"]').getAttribute("aria-pressed"), "true");
@@ -55,14 +55,14 @@ let browser;
     assert.equal(await page.locator('[data-filter="nlp"]').getAttribute("aria-pressed"), "true");
     await page.locator('[data-filter="apps"]').click();
     assert.equal(new URL(page.url()).searchParams.get("category"), "apps");
-    assert.equal(await page.locator(".project-card:visible").count(), 6);
+    assert.equal(await page.locator(".project-card:visible").count(), 5);
     await page.goBack();
     await page.waitForFunction(() => document.querySelector('[data-filter="nlp"]').getAttribute("aria-pressed") === "true");
     assert.equal(await page.locator(".project-card:visible").count(), 3);
     await page.locator('[data-filter="all"]').click();
     assert.equal(new URL(page.url()).searchParams.has("category"), false);
     await page.goto(url + "/?category=unknown");
-    assert.equal(await page.locator(".project-card:visible").count(), 11);
+    assert.equal(await page.locator(".project-card:visible").count(), 10);
     await page.goto(url);
     record("Category URLs open filtered, follow history and reject unknown categories");
 
@@ -79,7 +79,7 @@ let browser;
     assert.equal(await details.evaluate(node => node === document.activeElement), true);
     record("Project dialog attribution, repository link copy and keyboard focus restoration");
 
-    for (const id of ["bigg", "hasatyol", "forecast"]) {
+    for (const id of ["bigg", "forecast"]) {
       await page.locator('[data-detail="' + id + '"]').click();
       assert.equal(await page.locator("#project-dialog").evaluate(node => node.open), true);
       assert.equal(await page.locator("#dialog-repo").isVisible(), false);
@@ -95,7 +95,7 @@ let browser;
     await page.locator("#language-toggle").click();
     assert.equal(await page.locator("html").getAttribute("lang"), "en");
     assert.match(await page.locator("h1").textContent(), /working code/);
-    assert.equal(await page.locator("#project-count").textContent(), "11 projects shown");
+    assert.equal(await page.locator("#project-count").textContent(), "10 projects shown");
     await page.reload();
     assert.equal(await page.locator("html").getAttribute("lang"), "en");
     await page.locator('[data-detail="results"]').click();
@@ -157,7 +157,7 @@ let browser;
     const fallback = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 900 } });
     const fallbackPage = await fallback.newPage();
     await fallbackPage.goto(url);
-    assert.equal(await fallbackPage.locator(".project-card:visible").count(), 11);
+    assert.equal(await fallbackPage.locator(".project-card:visible").count(), 10);
     assert.equal(await fallbackPage.locator("#site-nav").isVisible(), true);
     assert.equal(await fallbackPage.locator(".project-toolbar").isVisible(), false);
     assert.equal(await fallbackPage.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);

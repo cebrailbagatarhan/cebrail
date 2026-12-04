@@ -3,7 +3,7 @@
 Site dosyaları `docs/` klasöründe. HTML, CSS ve JavaScript ile çalışır; üretim için paket kurulumu, derleme veya API anahtarı gerekmez.
 
 - Türkçe açılış ve hatırlanan İngilizce tercihi
-- On bir proje (üçü özel repodan, bağlantısız), deneyim zaman çizelgesi, kategori filtreleri ve erişilebilir proje detayı pencereleri
+- On proje (ikisinin kaynak kodu gizli, bağlantısız), deneyim zaman çizelgesi, kategori filtreleri ve erişilebilir proje detayı pencereleri
 - Bigg 50M deneyinde PPL / token-saniye karşılaştırması
 - Mobil menü, klavye desteği ve azaltılmış hareket tercihi
 - JavaScript kapalıyken de erişilebilir içerik ve kaynak bağlantıları
