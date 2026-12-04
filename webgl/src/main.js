@@ -1,7 +1,7 @@
 /*
  * Optional WebGL layer for the portfolio (three.js).
- * - Hero: a token "embedding cloud" around a router core; two of eight experts
- *   light up at a time (top-2 MoE routing) and tokens fly to them.
+ * - Hero: a slowly turning dotted globe (Natural Earth land) with an
+ *   atmosphere glow and light travelling along arcs from Antalya. Drag to spin.
  * - Lab: an illustrative loss surface with two runs descending into
  *   different minima (JEPA off reaches the deeper basin).
  * The page is complete without this file: if WebGL is missing or anything
@@ -9,11 +9,12 @@
  * still frame is drawn.
  */
 import {
-  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, Group,
+  AdditiveBlending, BackSide, NormalBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, Group,
   IcosahedronGeometry, Line, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
-  OctahedronGeometry, PerspectiveCamera, Points, Scene, ShaderMaterial, SphereGeometry,
+  PerspectiveCamera, Points, Scene, ShaderMaterial, SphereGeometry,
   Sprite, SpriteMaterial, Vector3, WebGLRenderer, WireframeGeometry,
 } from "three";
+import { LAND_COUNT, LAND_POINTS } from "./land-points.js";
 
 const LIME = new Color("#c9f56f");
 const AQUA = new Color("#6fe3d6");
@@ -119,11 +120,11 @@ function mount(host, build, { insertBefore = null } = {}) {
   let visible = true;
   let frame = 0;
   let last = performance.now();
-  let time = 0;
+  let time = 3.2; // start from the same settled state as the still frame
   const draw = () => renderer.render(scene, camera);
   const tick = (now) => {
     frame = 0;
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
     last = now;
     time += dt;
     update(time, dt);
@@ -150,209 +151,283 @@ function mount(host, build, { insertBefore = null } = {}) {
   document.addEventListener("visibilitychange", sync);
   reducedMotion.addEventListener("change", () => {
     sync();
-    if (!running) { update(time + 3.2, 0); draw(); }
+    if (!running) { update(time, 0); draw(); }
   });
 
   resize();
-  update(3.2, 0); // a settled still frame for reduced motion and the first paint
+  update(time, 0); // a settled still frame for reduced motion and the first paint
   draw();
   sync();
   return canvas;
 }
 
-/* ---------------------------------------------------------------- hero */
-function heroScene({ scene, camera, pixelRatio, host }) {
-  camera.position.set(0, 0, 7.4);
-  const root = new Group();
-  scene.add(root);
+/* ---------------------------------------------------------------- hero globe */
+const DEG = Math.PI / 180;
+const HUB = [36.9, 30.7]; // Antalya
+const DESTINATIONS = [
+  [52.5, 13.4], [51.5, -0.1], [40.7, -74.0], [37.8, -122.4],
+  [35.7, 139.7], [25.2, 55.3], [1.35, 103.8], [-1.3, 36.8],
+];
 
-  // Embedding cloud
-  const count = smallScreen ? 950 : 1700;
-  const pos = new Float32Array(count * 3);
-  const col = new Float32Array(count * 3);
-  const phase = new Float32Array(count);
-  const alpha = new Float32Array(count);
-  const scale = new Float32Array(count);
+function latLon(lat, lon, r, out = new Vector3()) {
+  const phi = (90 - lat) * DEG;
+  const theta = (lon + 180) * DEG;
+  return out.set(-r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+}
+
+function decodeLand() {
+  const bin = atob(LAND_POINTS);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+  return new Int16Array(bytes.buffer);
+}
+
+function globeScene({ scene, camera, pixelRatio, host }) {
+  const R = 1.5;
+  camera.position.set(0, 0, 6.6);
+  const tilt = new Group();
+  tilt.rotation.set(0.36, 0, -0.16);
+  tilt.position.y = 0.08;
+  scene.add(tilt);
+  const spin = new Group();
+  tilt.add(spin);
+
+  // Ocean body with a soft rim light; it also hides dots on the far side.
+  const body = new Mesh(new SphereGeometry(R * 0.995, 72, 54), new ShaderMaterial({
+    transparent: true,
+    uniforms: { uBase: { value: new Color("#07120d") }, uRim: { value: AQUA.clone() } },
+    vertexShader: `
+      varying vec3 vNormal;
+      void main() {
+        vNormal = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 uBase;
+      uniform vec3 uRim;
+      varying vec3 vNormal;
+      void main() {
+        float rim = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 2.6);
+        gl_FragColor = vec4(uBase + uRim * rim * 0.32, 0.95);
+      }`,
+  }));
+  body.renderOrder = 0;
+  spin.add(body);
+
+  // Atmosphere halo
+  const atmosphere = new Mesh(new SphereGeometry(R * 1.13, 64, 48), new ShaderMaterial({
+    side: BackSide,
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    uniforms: { uColor: { value: AQUA.clone().lerp(LIME, 0.25) } },
+    vertexShader: `
+      varying vec3 vNormal;
+      void main() {
+        vNormal = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor;
+      varying vec3 vNormal;
+      void main() {
+        float i = pow(max(0.66 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 3.4);
+        gl_FragColor = vec4(uColor, 1.0) * i * 0.75;
+      }`,
+  }));
+  tilt.add(atmosphere);
+
+  // Graticule every 30 degrees
+  const grid = [];
+  const v = new Vector3();
+  for (let lon = -180; lon < 180; lon += 30) {
+    for (let lat = -90; lat < 90; lat += 3) {
+      grid.push(latLon(lat, lon, R * 1.002).clone(), latLon(lat + 3, lon, R * 1.002).clone());
+    }
+  }
+  for (let lat = -60; lat <= 60; lat += 30) {
+    for (let lon = -180; lon < 180; lon += 3) {
+      grid.push(latLon(lat, lon, R * 1.002).clone(), latLon(lat, lon + 3, R * 1.002).clone());
+    }
+  }
+  spin.add(new LineSegments(new BufferGeometry().setFromPoints(grid),
+    new LineBasicMaterial({ color: AQUA, transparent: true, opacity: 0.07, depthWrite: false })));
+
+  // Land dots
+  const land = decodeLand();
+  const step = smallScreen ? 2 : 1;
+  const n = Math.floor(LAND_COUNT / step);
+  const pos = new Float32Array(n * 3);
+  const col = new Float32Array(n * 3);
+  const phase = new Float32Array(n);
+  const alpha = new Float32Array(n);
+  const scale = new Float32Array(n);
   const c = new Color();
-  for (let i = 0; i < count; i += 1) {
-    let x = 0, y = 0, z = 0, len = 0;
-    while (len < 1e-3) {
-      x = Math.random() * 2 - 1; y = Math.random() * 2 - 1; z = Math.random() * 2 - 1;
-      len = Math.hypot(x, y, z);
-      if (len > 1) len = 0;
+  for (let k = 0; k < n; k += 1) {
+    const i = k * step;
+    const lat = land[i * 2] / 100;
+    const lon = land[i * 2 + 1] / 100;
+    latLon(lat, lon, R * 1.004, v);
+    pos.set([v.x, v.y, v.z], k * 3);
+    c.copy(AQUA).lerp(LIME, Math.min(1, Math.max(0, (lat + 10) / 70)));
+    if (Math.random() < 0.06) c.lerp(VIOLET, 0.75);
+    col.set([c.r, c.g, c.b], k * 3);
+    phase[k] = Math.random() * Math.PI * 2;
+    alpha[k] = 0.55 + Math.random() * 0.45;
+    scale[k] = 0.7 + Math.random() * 0.5;
+  }
+  const dotsGeometry = new BufferGeometry();
+  dotsGeometry.setAttribute("position", new BufferAttribute(pos, 3));
+  dotsGeometry.setAttribute("aColor", new BufferAttribute(col, 3));
+  dotsGeometry.setAttribute("aPhase", new BufferAttribute(phase, 1));
+  dotsGeometry.setAttribute("aAlpha", new BufferAttribute(alpha, 1));
+  dotsGeometry.setAttribute("aScale", new BufferAttribute(scale, 1));
+  const dotMaterial = pointMaterial(pixelRatio, smallScreen ? 28 : 24);
+  dotMaterial.blending = NormalBlending; // keeps the continents crisp
+  const dots = new Points(dotsGeometry, dotMaterial);
+  dots.renderOrder = 1;
+  spin.add(dots);
+
+  // Faint outer star field for depth
+  const starCount = smallScreen ? 220 : 420;
+  const starPos = new Float32Array(starCount * 3);
+  const starCol = new Float32Array(starCount * 3);
+  const starPhase = new Float32Array(starCount);
+  const starAlpha = new Float32Array(starCount);
+  const starScale = new Float32Array(starCount);
+  for (let i = 0; i < starCount; i += 1) {
+    const a = Math.random() * Math.PI * 2;
+    const b = Math.acos(Math.random() * 2 - 1);
+    const r = 3.2 + Math.random() * 2.4;
+    starPos.set([r * Math.sin(b) * Math.cos(a), r * Math.cos(b), r * Math.sin(b) * Math.sin(a) - 1.5], i * 3);
+    c.copy(LIME).lerp(AQUA, Math.random());
+    starCol.set([c.r, c.g, c.b], i * 3);
+    starPhase[i] = Math.random() * 6.28;
+    starAlpha[i] = 0.2 + Math.random() * 0.4;
+    starScale[i] = 0.5 + Math.random() * 0.8;
+  }
+  const starGeometry = new BufferGeometry();
+  starGeometry.setAttribute("position", new BufferAttribute(starPos, 3));
+  starGeometry.setAttribute("aColor", new BufferAttribute(starCol, 3));
+  starGeometry.setAttribute("aPhase", new BufferAttribute(starPhase, 1));
+  starGeometry.setAttribute("aAlpha", new BufferAttribute(starAlpha, 1));
+  starGeometry.setAttribute("aScale", new BufferAttribute(starScale, 1));
+  const starMaterial = pointMaterial(pixelRatio, 34);
+  const stars = new Points(starGeometry, starMaterial);
+  scene.add(stars);
+
+  // Arcs from Antalya with travelling light
+  const hub = latLon(HUB[0], HUB[1], R);
+  const SEG = 72;
+  const arcs = DESTINATIONS.map(([lat, lon], index) => {
+    const end = latLon(lat, lon, R);
+    const a = hub.clone().normalize();
+    const b = end.clone().normalize();
+    const angle = a.angleTo(b);
+    const lift = 0.05 + angle * 0.15;
+    const points = [];
+    for (let i = 0; i <= SEG; i += 1) {
+      const t = i / SEG;
+      const p = new Vector3().copy(a).multiplyScalar(Math.sin((1 - t) * angle))
+        .addScaledVector(b, Math.sin(t * angle)).divideScalar(Math.sin(angle)).normalize();
+      p.multiplyScalar(R * (1 + lift * Math.sin(Math.PI * t)));
+      points.push(p);
     }
-    const r = 2.05 + Math.pow(Math.random(), 1.8) * 1.25;
-    pos.set([x / len * r, y / len * r * 0.92, z / len * r], i * 3);
-    const t = (y / len + 1) / 2;
-    c.copy(LIME).lerp(AQUA, t);
-    if (Math.random() < 0.18) c.lerp(VIOLET, 0.7);
-    col.set([c.r, c.g, c.b], i * 3);
-    phase[i] = Math.random() * Math.PI * 2;
-    alpha[i] = 0.35 + Math.random() * 0.55;
-    scale[i] = 0.55 + Math.random() * 0.9;
-  }
-  const cloudGeometry = new BufferGeometry();
-  cloudGeometry.setAttribute("position", new BufferAttribute(pos, 3));
-  cloudGeometry.setAttribute("aColor", new BufferAttribute(col, 3));
-  cloudGeometry.setAttribute("aPhase", new BufferAttribute(phase, 1));
-  cloudGeometry.setAttribute("aAlpha", new BufferAttribute(alpha, 1));
-  cloudGeometry.setAttribute("aScale", new BufferAttribute(scale, 1));
-  const cloudMaterial = pointMaterial(pixelRatio, smallScreen ? 50 : 58);
-  const cloud = new Points(cloudGeometry, cloudMaterial);
-  root.add(cloud);
-
-  // Router core
-  const core = new LineSegments(
-    new WireframeGeometry(new IcosahedronGeometry(0.62, 1)),
-    new LineBasicMaterial({ color: LIME, transparent: true, opacity: 0.85 }),
-  );
-  const inner = new LineSegments(
-    new WireframeGeometry(new IcosahedronGeometry(0.34, 0)),
-    new LineBasicMaterial({ color: AQUA, transparent: true, opacity: 0.7 }),
-  );
-  const coreGlow = glowSprite(LIME, 2.6, 0.55);
-  root.add(coreGlow, core, inner);
-
-  // Experts on a tilted ring
-  const ring = new Group();
-  ring.rotation.set(1.08, 0, 0.32);
-  root.add(ring);
-  const EXPERTS = 8;
-  const radius = 1.62;
-  const ringPoints = [];
-  for (let i = 0; i <= 96; i += 1) {
-    const a = i / 96 * Math.PI * 2;
-    ringPoints.push(new Vector3(Math.cos(a) * radius, Math.sin(a) * radius, 0));
-  }
-  ring.add(new Line(new BufferGeometry().setFromPoints(ringPoints),
-    new LineBasicMaterial({ color: AQUA, transparent: true, opacity: 0.18 })));
-
-  const experts = [];
-  for (let i = 0; i < EXPERTS; i += 1) {
-    const a = i / EXPERTS * Math.PI * 2;
-    const p = new Vector3(Math.cos(a) * radius, Math.sin(a) * radius, 0);
-    const body = new Mesh(new OctahedronGeometry(0.13), new MeshBasicMaterial({ color: AQUA, transparent: true, opacity: 0.55 }));
-    body.position.copy(p);
-    const halo = glowSprite(LIME, 0.9, 0);
-    halo.position.copy(p);
-    const spoke = new Line(new BufferGeometry().setFromPoints([new Vector3(), p]),
-      new LineBasicMaterial({ color: LIME, transparent: true, opacity: 0.08 }));
-    ring.add(spoke, halo, body);
-    experts.push({ body, halo, spoke, weight: 0, pulse: 0 });
-  }
-
-  // Tokens travelling from the router to the active experts
-  const TOKENS = smallScreen ? 28 : 46;
-  const tokenPos = new Float32Array(TOKENS * 3);
-  const tokenCol = new Float32Array(TOKENS * 3);
-  const tokenPhase = new Float32Array(TOKENS);
-  const tokenAlpha = new Float32Array(TOKENS);
-  const tokenScale = new Float32Array(TOKENS).fill(1.6);
-  const tokens = [];
-  for (let i = 0; i < TOKENS; i += 1) {
-    tokenCol.set([LIME.r, LIME.g, LIME.b], i * 3);
-    tokens.push({ live: false, t: 0, speed: 1, expert: 0, bend: new Vector3() });
-  }
-  const tokenGeometry = new BufferGeometry();
-  tokenGeometry.setAttribute("position", new BufferAttribute(tokenPos, 3));
-  tokenGeometry.setAttribute("aColor", new BufferAttribute(tokenCol, 3));
-  tokenGeometry.setAttribute("aPhase", new BufferAttribute(tokenPhase, 1));
-  tokenGeometry.setAttribute("aAlpha", new BufferAttribute(tokenAlpha, 1));
-  tokenGeometry.setAttribute("aScale", new BufferAttribute(tokenScale, 1));
-  const tokenMaterial = pointMaterial(pixelRatio, 64);
-  ring.add(new Points(tokenGeometry, tokenMaterial));
-
-  let active = [1, 6];
-  let nextSwitch = 1.6;
-  let spawnCarry = 0;
-  const rand = (() => { let seed = 7; return () => ((seed = (seed * 16807) % 2147483647) / 2147483647); })();
-  const spawn = () => {
-    const token = tokens.find((tk) => !tk.live);
-    if (!token) return;
-    token.live = true;
-    token.t = 0;
-    token.speed = 0.9 + Math.random() * 0.6;
-    token.expert = active[Math.random() < 0.5 ? 0 : 1];
-    token.bend.set((Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 1.4);
-  };
-
-  // Gentle pointer parallax
-  const target = { x: 0, y: 0 };
-  const art = host;
-  art.addEventListener("pointermove", (event) => {
-    const box = art.getBoundingClientRect();
-    target.x = ((event.clientX - box.left) / box.width - 0.5) * 2;
-    target.y = ((event.clientY - box.top) / box.height - 0.5) * 2;
+    const geometry = new BufferGeometry().setFromPoints(points);
+    const base = new Line(geometry, new LineBasicMaterial({ color: AQUA, transparent: true, opacity: 0.16, depthWrite: false }));
+    const glowLine = new Line(geometry, new LineBasicMaterial({ color: LIME, transparent: true, opacity: 0.95, depthWrite: false }));
+    const head = glowSprite(LIME, 0.32, 0.9);
+    const target = glowSprite(AQUA, 0.22, 0.5);
+    target.position.copy(end).multiplyScalar(1.01);
+    spin.add(base, glowLine, head, target);
+    return { points, glowLine, head, target, offset: index * 0.37, speed: 0.32 + (index % 3) * 0.05 };
   });
-  art.addEventListener("pointerleave", () => { target.x = 0; target.y = 0; });
 
-  const tmp = new Vector3();
-  const mid = new Vector3();
+  // Pulsing rings at the hub
+  const hubGlow = glowSprite(LIME, 0.5, 0.95);
+  hubGlow.position.copy(hub).multiplyScalar(1.01);
+  spin.add(hubGlow);
+  const circle = [];
+  for (let i = 0; i < 48; i += 1) {
+    const t0 = i / 48 * Math.PI * 2;
+    const t1 = (i + 1) / 48 * Math.PI * 2;
+    circle.push(new Vector3(Math.cos(t0), Math.sin(t0), 0), new Vector3(Math.cos(t1), Math.sin(t1), 0));
+  }
+  const circleGeometry = new BufferGeometry().setFromPoints(circle);
+  const rings = [0, 0.5].map((delay) => {
+    const ring = new LineSegments(circleGeometry, new LineBasicMaterial({ color: LIME, transparent: true, opacity: 0 }));
+    ring.position.copy(hub).multiplyScalar(1.006);
+    ring.lookAt(hub.clone().multiplyScalar(2));
+    spin.add(ring);
+    return { ring, delay };
+  });
+
+  // Face Turkey slightly left of centre, then turn slowly eastwards.
+  const facing = latLon(0, HUB[1], 1);
+  const baseSpin = -Math.atan2(facing.x, facing.z) - 0.55;
+
+  // Drag to spin (horizontal), with inertia; vertical scrolling stays free.
+  let dragging = false;
+  let lastX = 0;
+  let dragOffset = 0;
+  let velocity = 0;
+  const parallax = { x: 0, y: 0, tx: 0, ty: 0 };
+  host.style.touchAction = "pan-y";
+  host.addEventListener("pointerdown", (event) => {
+    dragging = true;
+    lastX = event.clientX;
+    host.setPointerCapture?.(event.pointerId);
+  });
+  host.addEventListener("pointermove", (event) => {
+    const box = host.getBoundingClientRect();
+    parallax.tx = ((event.clientX - box.left) / box.width - 0.5) * 2;
+    parallax.ty = ((event.clientY - box.top) / box.height - 0.5) * 2;
+    if (!dragging) return;
+    const dx = (event.clientX - lastX) / box.width;
+    lastX = event.clientX;
+    dragOffset += dx * 3.2;
+    velocity = dx * 3.2 * 60;
+  });
+  const release = () => { dragging = false; };
+  host.addEventListener("pointerup", release);
+  host.addEventListener("pointercancel", release);
+  host.addEventListener("pointerleave", () => { parallax.tx = 0; parallax.ty = 0; });
+
   return (time, dt) => {
-    cloudMaterial.uniforms.uTime.value = time;
-    tokenMaterial.uniforms.uTime.value = time;
-    cloud.rotation.y = time * 0.06;
-    cloud.rotation.x = Math.sin(time * 0.05) * 0.12;
-    core.rotation.set(time * 0.25, time * 0.35, 0);
-    inner.rotation.set(-time * 0.4, time * 0.2, 0);
-    coreGlow.material.opacity = 0.45 + 0.12 * Math.sin(time * 2.1);
-    ring.rotation.z = 0.32 + time * 0.12;
-    root.rotation.y += ((target.x * 0.35) - root.rotation.y) * Math.min(1, dt * 2.5 || 1);
-    root.rotation.x += ((target.y * 0.22) - root.rotation.x) * Math.min(1, dt * 2.5 || 1);
-
-    // Top-2 routing switches every ~1.6 s
-    if (time > nextSwitch) {
-      nextSwitch = time + 1.6;
-      const first = Math.floor(rand() * EXPERTS);
-      let second = Math.floor(rand() * (EXPERTS - 1));
-      if (second >= first) second += 1;
-      active = [first, second];
+    dotMaterial.uniforms.uTime.value = time;
+    starMaterial.uniforms.uTime.value = time;
+    if (!dragging && dt) {
+      dragOffset += velocity * dt;
+      velocity *= Math.pow(0.04, dt);
     }
-    if (dt === 0) {
-      // Still frame: show a settled routing state with tokens in flight.
-      experts.forEach((e, i) => { e.weight = active.includes(i) ? 1 : 0; });
-      tokens.forEach((tk, i) => {
-        if (i < 10) { tk.live = true; tk.t = (i + 0.5) / 10; tk.expert = active[i % 2]; tk.bend.set(0.25 * (i % 3 - 1), 0.2, 0.3 * ((i % 4) - 1.5)); }
-      });
-    } else {
-      spawnCarry += dt * (smallScreen ? 10 : 16);
-      while (spawnCarry > 1) { spawn(); spawnCarry -= 1; }
-    }
+    spin.rotation.y = baseSpin + time * 0.07 + dragOffset;
+    const ease = dt ? Math.min(1, dt * 3) : 1;
+    parallax.x += (parallax.tx - parallax.x) * ease;
+    parallax.y += (parallax.ty - parallax.y) * ease;
+    tilt.rotation.x = 0.36 + parallax.y * 0.12;
+    tilt.rotation.z = -0.16 - parallax.x * 0.06;
+    stars.rotation.y = time * 0.01 + parallax.x * 0.08;
 
-    experts.forEach((e, i) => {
-      const goal = active.includes(i) ? 1 : 0;
-      e.weight += (goal - e.weight) * (dt ? Math.min(1, dt * 6) : 1);
-      e.pulse = Math.max(0, e.pulse - dt * 2.5);
-      const w = Math.min(1, e.weight + e.pulse * 0.6);
-      e.body.material.color.copy(AQUA).lerp(LIME, w);
-      e.body.material.opacity = 0.45 + 0.55 * w;
-      e.body.scale.setScalar(1 + 0.55 * w);
-      e.body.rotation.y = time * 0.8 + i;
-      e.halo.material.opacity = 0.75 * w;
-      e.spoke.material.opacity = 0.06 + 0.45 * e.weight;
+    arcs.forEach((arc) => {
+      const cycle = Math.abs(time * arc.speed + arc.offset) % 1.6; // travel during 0..1, rest after
+      const t = Math.min(cycle, 1);
+      const headIndex = Math.round(t * SEG);
+      const tail = Math.max(0, headIndex - 18);
+      const visible = cycle <= 1.05;
+      arc.glowLine.geometry.setDrawRange(tail, Math.max(0, headIndex - tail + 1));
+      arc.glowLine.material.opacity = visible ? 0.95 : 0;
+      arc.head.position.copy(arc.points[headIndex]);
+      arc.head.material.opacity = visible ? 0.95 : 0;
+      const arrive = cycle > 1 ? Math.max(0, 1 - (cycle - 1) / 0.5) : 0;
+      arc.target.material.opacity = 0.35 + arrive * 0.6;
+      arc.target.scale.setScalar(0.22 + arrive * 0.25);
     });
-
-    tokens.forEach((tk, i) => {
-      if (tk.live && dt) {
-        tk.t += dt * tk.speed;
-        if (tk.t >= 1) { tk.live = false; experts[tk.expert].pulse = 1; }
-      }
-      const target3 = experts[tk.expert].body.position;
-      if (tk.live) {
-        mid.copy(target3).multiplyScalar(0.5).add(tk.bend);
-        const t = tk.t;
-        const a = (1 - t) * (1 - t);
-        const b = 2 * (1 - t) * t;
-        const cc = t * t;
-        tmp.set(0, 0, 0).multiplyScalar(a).addScaledVector(mid, b).addScaledVector(target3, cc);
-        tokenPos.set([tmp.x, tmp.y, tmp.z], i * 3);
-        tokenAlpha[i] = Math.sin(Math.PI * t) * 0.95 + 0.05;
-      } else {
-        tokenAlpha[i] = 0;
-      }
+    rings.forEach(({ ring, delay }) => {
+      const p = ((time * 0.55 + delay) % 1);
+      ring.scale.setScalar(0.03 + p * 0.22);
+      ring.material.opacity = (1 - p) * 0.85;
     });
-    tokenGeometry.attributes.position.needsUpdate = true;
-    tokenGeometry.attributes.aAlpha.needsUpdate = true;
+    hubGlow.material.opacity = 0.75 + 0.2 * Math.sin(time * 3);
   };
 }
 
@@ -458,7 +533,7 @@ function start() {
   try {
     const hero = document.querySelector('[data-webgl="hero"]');
     if (hero) {
-      mount(hero, heroScene, { insertBefore: hero.firstChild });
+      mount(hero, globeScene, { insertBefore: hero.firstChild });
       hero.classList.add("webgl-on");
     }
   } catch (error) {

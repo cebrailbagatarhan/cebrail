@@ -68,6 +68,6 @@ Proje kategorisini seçtiğinde adres çubuğuna `?category=ai`, `?category=nlp`
 
 ## 3D katman (WebGL)
 
-`docs/webgl.js`, `webgl/src/main.js` kaynağından üretilen isteğe bağlı three.js katmanıdır: açılıştaki 3D model sahnesi ve deney panelindeki temsili kayıp yüzeyi. WebGL yoksa sayfa eski görselleriyle çalışır; "hareketi azalt" tercihinde tek bir sabit kare çizilir.
+`docs/webgl.js`, `webgl/src/main.js` kaynağından üretilen isteğe bağlı three.js katmanıdır: açılışta dönen nokta dünyası (Natural Earth kara verisi, `npm run land` ile üretilir) ve deney panelindeki temsili kayıp yüzeyi. WebGL yoksa sayfa eski görselleriyle çalışır; "hareketi azalt" tercihinde tek bir sabit kare çizilir.
 
 Yeniden üretmek için: `cd webgl && npm install && npm run build`
