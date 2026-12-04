@@ -1,0 +1,12 @@
+{
+  "name": "cebrail-portfolio-webgl",
+  "private": true,
+  "description": "Builds docs/webgl.js, the optional three.js layer of the portfolio.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --legal-comments=none \"--banner:js=/* Portfolio WebGL layer. Bundles three.js (MIT License, Copyright 2010-2025 three.js authors, https://threejs.org). Source: webgl/src/main.js */\" --outfile=../docs/webgl.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "three": "0.187.0"
+  }
+}

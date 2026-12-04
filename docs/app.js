@@ -6,20 +6,20 @@
   {
     "accent": "mint",
     "approach": [
-      "Multi-head Latent Attention, paylaşımlı ve top-2 yönlendirmeli uzmanlardan oluşan seyrek MoE, Engram tarzı n-gram belleği ve araç çağırma başlığı içeren nedensel bir encoder-decoder. Chinchilla bütçeli, kaldığı yerden devam eden ön eğitim (%70 Türkçe); ardından ajan SFT'si ve doğrulanabilir ödüllerle GRPO.",
-      "A causal encoder-decoder with Multi-head Latent Attention, sparse MoE with shared and top-2 routed experts, Engram-style n-gram memory and a tool-call head. Resumable pre-training with a Chinchilla budget (70% Turkish), followed by agent SFT and GRPO with verifiable rewards."
+      "Modeli sıfırdan eğitiyor, ardından araç kullanmayı ve görev çözmeyi öğretiyorum.",
+      "Training the model from scratch, then teaching it to use tools and solve tasks."
     ],
     "cats": [
       "ai",
       "nlp"
     ],
     "description": [
-      "Araç çağırabilen, Türkçe öncelikli bir dil modeli: seyrek MoE, MLA, ön eğitim, ajan SFT'si ve GRPO ile pekiştirmeli öğrenme.",
-      "A Turkish-first language model that can call tools: sparse MoE, MLA, pre-training, agent SFT and GRPO reinforcement learning."
+      "Araç kullanabilen, Türkçe öncelikli bir dil modeli üzerinde çalışıyorum.",
+      "A Turkish-first language model that can use tools, currently in progress."
     ],
     "evidence": [
-      "Devam eden çalışma; kod özel repoda. Mimari ve eğitim hattı CPU testleriyle doğrulanıyor, aktif model için GPU'da ölçülmüş sonuç henüz yok. Yayımlanan sonuç 50M JEPA pilotudur: JEPA'sız model daha iyi çıktığı için JEPA aktif modelden çıkarıldı.",
-      "Work in progress; the code is in a private repository. The architecture and training pipeline are covered by CPU tests, but there is no GPU-measured result for the active model yet. The published result is the 50M JEPA pilot: the model without JEPA did better, so JEPA was removed from the active model."
+      "Devam eden bir çalışma; kaynak kodu gizli. Açık paylaşılan sonuç, Deney Defteri bölümündeki 50M pilot karşılaştırmasıdır.",
+      "Work in progress; the source code is private. The publicly shared result is the 50M pilot comparison in the Experiment Notebook section."
     ],
     "id": "bigg",
     "label": [
@@ -29,14 +29,14 @@
     "number": "01",
     "private": true,
     "problem": [
-      "Türkçe konuşan ve araç kullanabilen bir ajan modelini sıfırdan, sınırlı GPU bütçesiyle eğitmek.",
-      "Training a Turkish-speaking, tool-using agent model from scratch on a limited GPU budget."
+      "Türkçe konuşan ve araç kullanabilen bir dil modeli geliştirmek.",
+      "Building a language model that speaks Turkish and can use tools."
     ],
     "repo": "bigg",
     "tags": [
       "PyTorch",
-      "MoE",
-      "GRPO"
+      "LLM",
+      "Agents"
     ],
     "title": "Bigg · Türkçe ajan modeli",
     "titleEn": "Bigg · Turkish agent model"
@@ -163,8 +163,8 @@
       "An agriculture platform matching farmers and buyers with price forecasts and quality grading. Applied to TÜBİTAK BiGG."
     ],
     "evidence": [
-      "Gerçek İzmir hal verisinde (2016–2025) aday fiyat modeli en basit 'son değer' yönteminin gerisinde kaldı; bu sonuç raporlandı ve özellik varsayılan olarak kapalı tutuldu. TÜBİTAK 1812 BiGG ön jürisine Kasım 2026'da sunuldu. Kod özel repoda.",
-      "On real İzmir wholesale market data (2016–2025) the candidate price model did worse than the simple last-value baseline; this was reported and the feature is off by default. Presented to the TÜBİTAK 1812 BiGG pre-jury in November 2026. The code is in a private repository."
+      "Gerçek İzmir hal verisinde (2016–2025) aday fiyat modeli en basit 'son değer' yönteminin gerisinde kaldı; bu sonuç raporlandı ve özellik varsayılan olarak kapalı tutuldu. TÜBİTAK 1812 BiGG ön jürisine Kasım 2026'da sunuldu. Kaynak kodu gizli.",
+      "On real İzmir wholesale market data (2016–2025) the candidate price model did worse than the simple last-value baseline; this was reported and the feature is off by default. Presented to the TÜBİTAK 1812 BiGG pre-jury in November 2026. The source code is private."
     ],
     "id": "hasatyol",
     "label": [
@@ -196,12 +196,12 @@
       "apps"
     ],
     "description": [
-      "29 Harf AVM için Netsis verisinden ürün bazında 13 haftalık satış tahmini ve koli bazlı sipariş önerisi.",
-      "Product-level 13-week sales forecasts and case-level reorder suggestions from Netsis data for 29 Harf AVM."
+      "Netsis ERP satış verisinden ürün bazında 13 haftalık satış tahmini ve koli bazlı sipariş önerisi üreten tahmin motoru.",
+      "A forecasting engine that turns Netsis ERP sales data into product-level 13-week forecasts and case-level order suggestions."
     ],
     "evidence": [
-      "Şirkette kullanılan bir araç; yöneticiler sonuçları Windows panelinde pivot tablo, grafik ve senaryo simülatörüyle inceliyor. Tahminler gerçekleşen satışlara karşı WAPE ile ölçülebiliyor. Kod ve şirket verisi paylaşılmıyor.",
-      "A tool used in the company; managers explore results in a Windows panel with pivot tables, charts and a scenario simulator. Forecasts can be scored against actual sales with WAPE. The code and company data are not shared."
+      "Bir perakende şirketinde kullanılan bir araç; yöneticiler sonuçları Windows panelinde pivot tablo, grafik ve senaryo simülatörüyle inceliyor. Tahminler gerçekleşen satışlara karşı WAPE ile ölçülebiliyor. Kaynak kodu ve şirket verisi paylaşılmıyor.",
+      "A tool used at a retail company; managers explore results in a Windows panel with pivot tables, charts and a scenario simulator. Forecasts can be scored against actual sales with WAPE. Source code and company data are not shared."
     ],
     "id": "forecast",
     "label": [
@@ -220,8 +220,8 @@
       "ETS",
       "SQL Server"
     ],
-    "title": "Satış tahmini & satınalma",
-    "titleEn": "Sales forecasting & purchasing"
+    "title": "Tahmin Motoru",
+    "titleEn": "Forecasting Engine"
   },
   {
     "accent": "blue",
