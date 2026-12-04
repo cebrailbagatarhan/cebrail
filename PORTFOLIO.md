@@ -3,7 +3,7 @@
 Site dosyaları `docs/` klasöründe. HTML, CSS ve JavaScript ile çalışır; üretim için paket kurulumu, derleme veya API anahtarı gerekmez.
 
 - Türkçe açılış ve hatırlanan İngilizce tercihi
-- Sekiz proje, kategori filtreleri ve erişilebilir proje detayı pencereleri
+- On proje (ikisinin kaynak kodu gizli, bağlantısız), deneyim zaman çizelgesi, kategori filtreleri ve erişilebilir proje detayı pencereleri
 - Bigg 50M deneyinde PPL / token-saniye karşılaştırması
 - Mobil menü, klavye desteği ve azaltılmış hareket tercihi
 - JavaScript kapalıyken de erişilebilir içerik ve kaynak bağlantıları
@@ -65,3 +65,9 @@ Son kontrol: Chromium'da 10 kontrol geçti. Türkçe ve İngilizce için 320, 39
 ## Paylaşılabilir proje filtreleri
 
 Proje kategorisini seçtiğinde adres çubuğuna `?category=ai`, `?category=nlp` veya `?category=apps` eklenir. Bu bağlantıyı paylaşan kişi aynı filtreyi açık görür. **Tümü** filtresi parametreyi kaldırır; tarayıcının geri/ileri tuşları da filtreyi geri yükler. Bilinmeyen kategori adları güvenle **Tümü** olarak değerlendirilir. JavaScript kapalıyken bütün proje kartları erişilebilir kalır.
+
+## 3D katman (WebGL)
+
+`docs/webgl.js`, `webgl/src/main.js` kaynağından üretilen isteğe bağlı three.js katmanıdır: açılıştaki 3D model sahnesi ve deney panelindeki temsili kayıp yüzeyi. WebGL yoksa sayfa eski görselleriyle çalışır; "hareketi azalt" tercihinde tek bir sabit kare çizilir.
+
+Yeniden üretmek için: `cd webgl && npm install && npm run build`
