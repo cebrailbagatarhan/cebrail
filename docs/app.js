@@ -1,7 +1,46 @@
-/* Project facts are kept with their evidence and original repository links. */
+/* Project facts are kept with their evidence and original repository links.
+   Projects marked private have no public repository link. */
 (() => {
   "use strict";
   const projects = [
+  {
+    "accent": "mint",
+    "approach": [
+      "Multi-head Latent Attention, paylaşımlı ve top-2 yönlendirmeli uzmanlardan oluşan seyrek MoE, Engram tarzı n-gram belleği ve araç çağırma başlığı içeren nedensel bir encoder-decoder. Chinchilla bütçeli, kaldığı yerden devam eden ön eğitim (%70 Türkçe); ardından ajan SFT'si ve doğrulanabilir ödüllerle GRPO.",
+      "A causal encoder-decoder with Multi-head Latent Attention, sparse MoE with shared and top-2 routed experts, Engram-style n-gram memory and a tool-call head. Resumable pre-training with a Chinchilla budget (70% Turkish), followed by agent SFT and GRPO with verifiable rewards."
+    ],
+    "cats": [
+      "ai",
+      "nlp"
+    ],
+    "description": [
+      "Araç çağırabilen, Türkçe öncelikli bir dil modeli: seyrek MoE, MLA, ön eğitim, ajan SFT'si ve GRPO ile pekiştirmeli öğrenme.",
+      "A Turkish-first language model that can call tools: sparse MoE, MLA, pre-training, agent SFT and GRPO reinforcement learning."
+    ],
+    "evidence": [
+      "Devam eden çalışma; kod özel repoda. Mimari ve eğitim hattı CPU testleriyle doğrulanıyor, aktif model için GPU'da ölçülmüş sonuç henüz yok. Yayımlanan sonuç 50M JEPA pilotudur: JEPA'sız model daha iyi çıktığı için JEPA aktif modelden çıkarıldı.",
+      "Work in progress; the code is in a private repository. The architecture and training pipeline are covered by CPU tests, but there is no GPU-measured result for the active model yet. The published result is the 50M JEPA pilot: the model without JEPA did better, so JEPA was removed from the active model."
+    ],
+    "id": "bigg",
+    "label": [
+      "AJAN DİL MODELİ",
+      "AGENT LANGUAGE MODEL"
+    ],
+    "number": "01",
+    "private": true,
+    "problem": [
+      "Türkçe konuşan ve araç kullanabilen bir ajan modelini sıfırdan, sınırlı GPU bütçesiyle eğitmek.",
+      "Training a Turkish-speaking, tool-using agent model from scratch on a limited GPU budget."
+    ],
+    "repo": "bigg",
+    "tags": [
+      "PyTorch",
+      "MoE",
+      "GRPO"
+    ],
+    "title": "Bigg · Türkçe ajan modeli",
+    "titleEn": "Bigg · Turkish agent model"
+  },
   {
     "accent": "lime",
     "approach": [
@@ -24,7 +63,7 @@
       "DENEY ARŞİVİ",
       "EXPERIMENT ARCHIVE"
     ],
-    "number": "01",
+    "number": "02",
     "problem": [
       "Dağınık model eğitimlerini ve sonuçlarını birlikte değerlendirmek.",
       "Bringing scattered model training runs and their results into one view."
@@ -51,15 +90,15 @@
       "A 128k-entry BPE vocabulary that turns Turkish text into model-ready tokens."
     ],
     "evidence": [
-      "Eğitilmiş tokenizer dosyası ve Python kullanım örneği mevcut. Karşılaştırmalı kalite veya hız benchmarkı henüz yok.",
-      "A trained tokenizer file and a Python usage example are available. No comparative quality or speed benchmark is available yet."
+      "Eğitilmiş 128K tokenizer dosyası ve kullanım örneği mevcut. 32K, 64K ve 128K sözlükleri kelime başına token, ek kapsama ve kodlama hızıyla karşılaştıran betikler hazır; ölçüm sonuçları henüz yayımlanmadı.",
+      "A trained 128K tokenizer file and a usage example are available. Scripts comparing 32K, 64K and 128K vocabularies on tokens per word, suffix coverage and encode speed are ready; measured results are not published yet."
     ],
     "id": "tokenizer",
     "label": [
       "TÜRKÇE DOĞAL DİL İŞLEME",
       "TURKISH NLP"
     ],
-    "number": "02",
+    "number": "03",
     "problem": [
       "Türkçe metinleri dil modeli çalışmalarında kullanmak üzere tokenize etmek.",
       "Tokenizing Turkish text for language-model experiments."
@@ -75,27 +114,27 @@
   {
     "accent": "violet",
     "approach": [
-      "ModernLLM mimarisi ve trainer kodu; Qwen LoRA/QLoRA reçeteleri ve farklı eğitim denemeleri.",
-      "ModernLLM architecture and trainer code, Qwen LoRA/QLoRA recipes and training experiments."
+      "Qwen2.5-7B-Instruct Türkçe talimat verisiyle QLoRA kullanılarak eğitildi (20,2M eğitilebilir parametre). 32 katmanlı, GQA kullanan 6,1B parametrelik Llama tarzı model tek H100 80GB'ta eğitildi. ModernLLM: RMSNorm, RoPE, GQA, SwiGLU ve KV cache ile sıfırdan yazılmış decoder-only Transformer.",
+      "Qwen2.5-7B-Instruct was trained on Turkish instruction data with QLoRA (20.2M trainable parameters). A 32-layer, 6.1B-parameter Llama-style model with GQA was trained on a single H100 80GB. ModernLLM: a decoder-only Transformer written from scratch with RMSNorm, RoPE, GQA, SwiGLU and a KV cache."
     ],
     "cats": [
       "ai",
       "nlp"
     ],
     "description": [
-      "Decoder-only Transformer mimarisi, PyTorch eğitimleri ve Qwen fine-tuning çalışmaları.",
-      "Decoder-only Transformer architecture, PyTorch training and Qwen fine-tuning experiments."
+      "Qwen2.5-7B'nin QLoRA ile Türkçe ince ayarı, H100'de 6,1B parametrelik eğitim ve sıfırdan yazılmış 1,1B Transformer.",
+      "Turkish QLoRA fine-tuning of Qwen2.5-7B, a 6.1B-parameter run on an H100 and a 1.1B Transformer written from scratch."
     ],
     "evidence": [
-      "ModernLLM H100 koşuları kısmi. Kod ve ara artefaktlar mevcut; tamamlanmış, temiz bir nihai benchmark sunulmuyor.",
-      "ModernLLM H100 runs are partial. Code and intermediate artifacts exist; no completed, clean final benchmark is claimed."
+      "Qwen QLoRA: 200 adım, eğitim kaybı 0,946; ayrı bir değerlendirme yapılmadı. 6,1B model: 400 adımlık kısa kavram kanıtı (~13,1M token). ModernLLM H100 koşuları kısmi; temiz bir nihai benchmark sunulmuyor.",
+      "Qwen QLoRA: 200 steps, training loss 0.946; no separate evaluation yet. 6.1B model: a short 400-step proof of concept (~13.1M tokens). ModernLLM H100 runs are partial; no clean final benchmark is claimed."
     ],
     "id": "modernllm",
     "label": [
       "MİMARİ & EĞİTİM",
       "ARCHITECTURE & TRAINING"
     ],
-    "number": "03",
+    "number": "04",
     "problem": [
       "Dil modellerinin mimarisini ve eğitim sürecini uygulayarak anlamak.",
       "Understanding language-model architecture and training through implementation."
@@ -108,6 +147,81 @@
     ],
     "title": "LLM deneyleri",
     "titleEn": "LLM experiments"
+  },
+  {
+    "accent": "gold",
+    "approach": [
+      "WhatsApp ve mobil uygulama üzerinden ilan; hal fiyatı tahmini, görünür kalite sınıflandırması ve çok dilli ilan çıkarımı. Fiyat modelleri ileri kayan pencereli testlerle (MAE, WAPE, %80 aralık kapsaması) basit yöntemlerle karşılaştırılıyor. Ücretli LLM çağrıları bütçeyle sınırlı.",
+      "Listings over WhatsApp and a mobile app; wholesale price forecasting, visible-quality grading and multilingual listing extraction. Price models are compared with simple baselines using rolling-origin backtests (MAE, WAPE, 80% interval coverage). Paid LLM calls are capped by a budget."
+    ],
+    "cats": [
+      "ai",
+      "apps"
+    ],
+    "description": [
+      "Üretici ile alıcıyı fiyat tahmini ve ürün kalitesi sınıflandırmasıyla buluşturan tarım platformu. TÜBİTAK BiGG başvurusu.",
+      "An agriculture platform matching farmers and buyers with price forecasts and quality grading. Applied to TÜBİTAK BiGG."
+    ],
+    "evidence": [
+      "Gerçek İzmir hal verisinde (2016–2025) aday fiyat modeli en basit 'son değer' yönteminin gerisinde kaldı; bu sonuç raporlandı ve özellik varsayılan olarak kapalı tutuldu. TÜBİTAK 1812 BiGG ön jürisine Kasım 2026'da sunuldu. Kod özel repoda.",
+      "On real İzmir wholesale market data (2016–2025) the candidate price model did worse than the simple last-value baseline; this was reported and the feature is off by default. Presented to the TÜBİTAK 1812 BiGG pre-jury in November 2026. The code is in a private repository."
+    ],
+    "id": "hasatyol",
+    "label": [
+      "TARIMDA YAPAY ZEKÂ",
+      "AI FOR AGRICULTURE"
+    ],
+    "number": "05",
+    "private": true,
+    "problem": [
+      "Üreticinin ürününü doğru fiyattan ve doğru alıcıya satmasını kolaylaştırmak.",
+      "Helping farmers sell their produce to the right buyer at the right price."
+    ],
+    "repo": "hasatyol",
+    "tags": [
+      "FastAPI",
+      "Forecasting",
+      "Expo"
+    ],
+    "title": "HASATYOL"
+  },
+  {
+    "accent": "coral",
+    "approach": [
+      "Netsis'ten yalnızca okuma sorgularıyla satış hareketleri çekiliyor. Her ürün için ETS, Croston ve hareketli ortalama yöntemleri geriye dönük sınanıp en düşük hatalı olan seçiliyor; mevsimsellik ürün grubu düzeyinde hesaplanıyor. Stok, yoldaki mal ve temin süresine göre koli bazlı sipariş önerisi çıkıyor.",
+      "Sales movements are read from Netsis with read-only queries. For each product, ETS, Croston and moving-average methods are backtested and the lowest-error one is chosen; seasonality is estimated at product-group level. Case-level reorder suggestions follow from stock, in-transit goods and lead time."
+    ],
+    "cats": [
+      "ai",
+      "apps"
+    ],
+    "description": [
+      "29 Harf AVM için Netsis verisinden ürün bazında 13 haftalık satış tahmini ve koli bazlı sipariş önerisi.",
+      "Product-level 13-week sales forecasts and case-level reorder suggestions from Netsis data for 29 Harf AVM."
+    ],
+    "evidence": [
+      "Şirkette kullanılan bir araç; yöneticiler sonuçları Windows panelinde pivot tablo, grafik ve senaryo simülatörüyle inceliyor. Tahminler gerçekleşen satışlara karşı WAPE ile ölçülebiliyor. Kod ve şirket verisi paylaşılmıyor.",
+      "A tool used in the company; managers explore results in a Windows panel with pivot tables, charts and a scenario simulator. Forecasts can be scored against actual sales with WAPE. The code and company data are not shared."
+    ],
+    "id": "forecast",
+    "label": [
+      "İŞ VERİSİNDE TAHMİN",
+      "FORECASTING ON BUSINESS DATA"
+    ],
+    "number": "06",
+    "private": true,
+    "problem": [
+      "Satınalma ekibinin hangi üründen ne zaman, ne kadar sipariş vereceğine veriyle karar vermesi.",
+      "Helping the purchasing team decide with data what to order, when and how much."
+    ],
+    "repo": "netsis-r-n-tahminleme",
+    "tags": [
+      "pandas",
+      "ETS",
+      "SQL Server"
+    ],
+    "title": "Satış tahmini & satınalma",
+    "titleEn": "Sales forecasting & purchasing"
   },
   {
     "accent": "blue",
@@ -131,7 +245,7 @@
       "VERİ & UYGULAMA",
       "DATA & APPLICATIONS"
     ],
-    "number": "04",
+    "number": "07",
     "problem": [
       "Farklı finansal veri kaynaklarını birlikte incelemek.",
       "Exploring different financial data sources together."
@@ -143,41 +257,6 @@
       "SQLite"
     ],
     "title": "FinApp"
-  },
-  {
-    "accent": "sky",
-    "approach": [
-      "Türkiye odaklı başlangıç noktaları, iniş akışı, telemetri, ayarlar ve arazi yüksekliği sorguları üzerinde çalışıldı.",
-      "Work includes Turkey-focused spawn presets, a landing flow, telemetry, configuration and terrain-height queries."
-    ],
-    "cats": [
-      "apps"
-    ],
-    "description": [
-      "Uçuş, coğrafi veri ve telemetriyi buluşturan tarayıcı simülatörü uyarlaması.",
-      "A browser simulator adaptation combining flight, geospatial data and telemetry."
-    ],
-    "evidence": [
-      "Dimar Tarmizi'nin özgün Web Flight Simulator projesinin bağımsız uyarlamasıdır. Özgün simülatörün yazarlığı ve lisansı upstream projeye aittir.",
-      "An independently maintained adaptation of Dimar Tarmizi's original Web Flight Simulator. Authorship of the original simulator and its license belong to the upstream project."
-    ],
-    "id": "flight",
-    "label": [
-      "TARAYICIDA 3D",
-      "BROWSER-BASED 3D"
-    ],
-    "number": "05",
-    "problem": [
-      "Var olan bir uçuş deneyimini coğrafi veri ve oynanış iyileştirmeleriyle geliştirmek.",
-      "Extending an existing flight experience with geospatial and gameplay improvements."
-    ],
-    "repo": "web-flight-simulator",
-    "tags": [
-      "Three.js",
-      "CesiumJS",
-      "Vite"
-    ],
-    "title": "Web Flight Simulator"
   },
   {
     "accent": "orange",
@@ -202,7 +281,7 @@
       "UYGULAMALI MAKİNE ÖĞRENMESİ",
       "APPLIED MACHINE LEARNING"
     ],
-    "number": "06",
+    "number": "08",
     "problem": [
       "Bir sınıflandırma probleminde farklı modellerin sonuçlarını karşılaştırmak.",
       "Comparing different models on a classification problem."
@@ -214,6 +293,41 @@
       "Plotly"
     ],
     "title": "Car Evaluation ML"
+  },
+  {
+    "accent": "sky",
+    "approach": [
+      "Türkiye odaklı başlangıç noktaları, iniş akışı, telemetri, ayarlar ve arazi yüksekliği sorguları üzerinde çalışıldı.",
+      "Work includes Turkey-focused spawn presets, a landing flow, telemetry, configuration and terrain-height queries."
+    ],
+    "cats": [
+      "apps"
+    ],
+    "description": [
+      "Uçuş, coğrafi veri ve telemetriyi buluşturan tarayıcı simülatörü uyarlaması.",
+      "A browser simulator adaptation combining flight, geospatial data and telemetry."
+    ],
+    "evidence": [
+      "Dimar Tarmizi'nin özgün Web Flight Simulator projesinin bağımsız uyarlamasıdır. Özgün simülatörün yazarlığı ve lisansı upstream projeye aittir.",
+      "An independently maintained adaptation of Dimar Tarmizi's original Web Flight Simulator. Authorship of the original simulator and its license belong to the upstream project."
+    ],
+    "id": "flight",
+    "label": [
+      "TARAYICIDA 3D",
+      "BROWSER-BASED 3D"
+    ],
+    "number": "09",
+    "problem": [
+      "Var olan bir uçuş deneyimini coğrafi veri ve oynanış iyileştirmeleriyle geliştirmek.",
+      "Extending an existing flight experience with geospatial and gameplay improvements."
+    ],
+    "repo": "web-flight-simulator",
+    "tags": [
+      "Three.js",
+      "CesiumJS",
+      "Vite"
+    ],
+    "title": "Web Flight Simulator"
   },
   {
     "accent": "pink",
@@ -237,7 +351,7 @@
       "MEDYA İŞLEME",
       "MEDIA PROCESSING"
     ],
-    "number": "07",
+    "number": "10",
     "problem": [
       "Video ve fotoğraflar üzerinde yerel medya işleme akışları oluşturmak.",
       "Creating local media-processing workflows for video and photos."
@@ -272,7 +386,7 @@
       "YEREL MODEL DENEYLERİ",
       "LOCAL MODEL EXPERIMENTS"
     ],
-    "number": "08",
+    "number": "11",
     "problem": [
       "Yerel model eğitimini Windows ve CPU ortamında incelemek.",
       "Exploring local model training in a Windows CPU environment."
@@ -295,6 +409,7 @@
   const cards = [...document.querySelectorAll(".project-card")];
   const filters = [...document.querySelectorAll("[data-filter]")];
   const metricButtons = [...document.querySelectorAll("[data-metric]")];
+  const projectCopyButton = document.getElementById("copy-project");
   let language = "tr";
   const readFilterFromUrl = () => {
     const requested = new URLSearchParams(window.location.search).get("category");
@@ -366,7 +481,10 @@
     for (const key of ["description", "problem", "approach", "evidence"]) {
       document.getElementById("dialog-" + key).textContent = pick(p[key]);
     }
-    document.getElementById("dialog-repo").href = profileUrl + "/" + p.repo;
+    const repoLink = document.getElementById("dialog-repo");
+    repoLink.hidden = Boolean(p.private);
+    projectCopyButton.hidden = Boolean(p.private);
+    repoLink.href = profileUrl + "/" + p.repo;
   }
 
   function applyLanguage() {
@@ -466,9 +584,8 @@
     } finally { copyButton.disabled = false; }
   });
 
-  const projectCopyButton = document.getElementById("copy-project");
   projectCopyButton.addEventListener("click", async () => {
-    if (!selectedProject) return;
+    if (!selectedProject || selectedProject.private) return;
     const url = profileUrl + "/" + selectedProject.repo;
     projectCopyButton.disabled = true;
     try {
